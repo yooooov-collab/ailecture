@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101317">
+<title>הרצאה חיה · מהטלפון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  אישי וקליל, פנייה בלשון נקבה. IDEA השלט של הקהל: מה שעושים כאן נוחת על המסך.
+   PICTURE בכל שקף פעולה אחת גדולה: סמן, תיבת כתיבה או כפתורי בחירה.
+   COLOUR כמו המסך: פחם, תכלת → שמנת → אלמוג. TYPE Heebo. LAYOUT טור אחד. */
+:root{--bg:#101317;--ink:#f4efe6;--mute:#98a1ab;--line:#262c34;--card:#171b21;--card2:#1d222a;--cool:#4fc3e8;--mid:#efe3c4;--hot:#ff5b4a;--ok:#43d17a;--c:#efe3c4}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{overflow-x:hidden;min-height:100%;background:var(--bg);color:var(--ink);font-family:Heebo,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,textarea,input{font:inherit;color:inherit}
+main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.brand{font-weight:800;color:var(--ink)}
+.conn{display:inline-flex;align-items:center;gap:7px}
+.conn i{width:9px;height:9px;border-radius:50%;background:#5b636d}
+.conn.ok i{background:var(--ok)}
+[hidden]{display:none!important}
+.chip{font-size:14px;color:var(--mute);font-weight:500;margin:20px 0 6px;min-height:20px}
+h1{font-size:clamp(20px,5.6vw,26px);line-height:1.3;font-weight:800;text-wrap:balance}
+h1 .key{font-weight:900;background:linear-gradient(transparent 64%,rgba(255,91,74,.55) 64%,rgba(255,91,74,.55) 92%,transparent 92%);padding:0 3px}
+.view{display:flex;flex-direction:column;flex:1}
+.note{margin-top:14px;text-align:center;font-size:14px;color:var(--mute);min-height:20px;transition:color .3s}
+.note.sent{color:var(--ok)}
+#help{margin-top:10px;font-size:14px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.btn{height:54px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.4}
+.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--cool);outline-offset:2px}
+
+/* poll */
+#val{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:160px}
+.num{font-size:clamp(96px,32vw,150px);font-weight:900;line-height:.95;color:var(--c);font-variant-numeric:tabular-nums;transition:color .15s;letter-spacing:-3px}
+.num.idle{color:#3a414a}
+.lab{font-size:20px;font-weight:700;margin-top:8px;min-height:30px}
+.lab.idle{color:var(--mute);font-weight:500;font-size:17px}
+#sl{position:relative;height:112px;margin:0 6px;touch-action:none;cursor:pointer;outline:none;-webkit-user-select:none;user-select:none}
+.track{position:absolute;left:0;right:0;top:41px;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--hot),var(--mid) 50%,var(--cool));opacity:.35}
+.fill{position:absolute;top:41px;right:0;height:14px;border-radius:99px;background:linear-gradient(270deg,var(--cool),var(--mid) 50%,var(--hot));background-size:var(--bw,100%) 100%;background-position:right;width:0}
+.tk{position:absolute;top:86px;left:0;right:0;height:20px}
+.tk span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--mute);font-weight:500}
+.th{position:absolute;top:18px;left:50%;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 0 6px var(--c);transition:transform .15s}
+.th.idle{background:#2a3038;box-shadow:inset 0 0 0 3px #4a535e}
+.th.idle::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(244,239,230,.35);animation:ring 1.8s infinite}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+.th.drag{transform:scale(1.12)}
+#sl:focus-visible .th{outline:3px solid var(--cool);outline-offset:4px}
+.ends{display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-top:4px;gap:12px}
+.ends span:first-child{color:var(--cool)}.ends span:last-child{color:var(--hot);text-align:left}
+
+/* wall */
+.tbar{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-size:15px;color:var(--mute)}
+.tbar b{font-size:22px;color:var(--ink);font-weight:900;direction:ltr;font-variant-numeric:tabular-nums}
+.tbar .bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.tbar .bar i{display:block;height:100%;background:var(--cool);width:100%;transition:width 1s linear}
+.tbar.late b{color:var(--hot)}.tbar.late .bar i{background:var(--hot)}
+textarea{width:100%;min-height:104px;resize:none;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:14px 16px;font-size:17px;line-height:1.45}
+textarea::placeholder,input::placeholder{color:#6b737d}
+.cnt{font-size:12px;color:var(--mute);text-align:left;margin:4px 4px 10px;direction:ltr}
+.mine{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.mine li{display:flex;align-items:flex-start;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 6px;font-size:16px;line-height:1.4;animation:in .35s ease-out}
+.mine li span{flex:1;overflow-wrap:anywhere}
+.mine li button{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.mineh{font-size:14px;color:var(--mute);margin-top:18px}
+
+/* choice */
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.opt{overflow-wrap:anywhere;display:flex;align-items:center;gap:12px;text-align:right;width:100%;min-height:58px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:12px 14px;font-size:17px;font-weight:700;line-height:1.3;cursor:pointer;transition:border-color .15s,background .15s}
+.opt .lt{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-weight:900;color:var(--mute)}
+.opt.on{border-color:var(--mid);background:#232a33}
+.opt.on .lt{background:var(--mid);color:var(--bg)}
+.opt small{display:block;font-size:12px;color:var(--cool);font-weight:700}
+.yn .opt{min-height:96px;font-size:30px;justify-content:center}
+.yn .opt .lt{display:none}
+.add{margin-top:14px;display:flex;gap:8px}
+.add input{flex:1;width:0;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.add .btn{width:auto;padding:0 18px}
+.addh{font-size:14px;color:var(--mute);margin-top:20px}
+
+/* rate */
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.rate .opt{flex-direction:column;justify-content:center;min-height:110px;font-size:20px;text-align:center}
+.rate .opt .lt{display:none}
+.rate .ic{font-size:30px;line-height:1}
+
+/* overlays */
+.ov{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .4s;z-index:3}
+.ov.on{opacity:1;pointer-events:auto}
+.ov .t1{font-size:16px;color:var(--mute);font-weight:500}
+.ov .big{font-size:110px;font-weight:900;line-height:1;margin:10px 0 4px;letter-spacing:-3px;background:linear-gradient(90deg,var(--hot),var(--mid));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr}
+.ov .t2{font-size:24px;font-weight:800;line-height:1.3;margin-top:6px}
+.ov .t3{font-size:16px;color:var(--mute);margin-top:14px;line-height:1.5}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--hot);animation:sp 1s linear infinite;margin-bottom:18px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.eye{width:64px;height:64px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">הרצאה חיה</span><span class="conn" id="conn"><i></i><span id="connT">מתחברת…</span></span></header>
+  <div class="chip" id="chip"></div>
+  <h1 id="q"></h1>
+
+  <section class="view" id="vPoll" hidden>
+    <div id="val"><div class="num idle" id="num">?</div><div class="lab idle" id="lab">גררי את העיגול כדי לענות</div></div>
+    <div id="sl" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10" aria-label="דירוג מ-1 עד 10">
+      <div class="track"></div><div class="fill" id="fill"></div><div class="tk" id="tk"></div><div class="th idle" id="th"></div>
+    </div>
+    <div class="ends"><span id="lo">לא ישתנה בכלל</span><span id="hi">יהפוך מקצה לקצה</span></div>
+    <div class="note" id="pNote">התשובה שלך תופיע על המסך בזמן אמת</div>
+  </section>
+
+  <section class="view" id="vWall" hidden>
+    <div class="tbar" id="tbar"><span>נשארו</span><b id="tLeft">4:00</b><div class="bar"><i id="tBar"></i></div></div>
+    <form id="wForm" autocomplete="off">
+      <textarea id="wText" maxlength="280" placeholder="למשל: לדעת לבדוק כל עובדה שהכלי כותב" aria-label="מיומנות"></textarea>
+      <div class="cnt" id="wCnt">0/280</div>
+      <button class="btn" id="wBtn" type="submit">הוספה ללוח</button>
+    </form>
+    <div class="note" id="wNote">אפשר להוסיף כמה מיומנויות</div>
+    <div class="mineh" id="mineH" hidden>מה שהוספת (אפשר למחוק):</div>
+    <ul class="mine" id="mine"></ul>
+  </section>
+
+  <section class="view" id="vChoice" hidden>
+    <div class="opts" id="opts"></div>
+    <div id="addBox" hidden>
+      <div class="addh">או הוסיפי נושא משלך, והוא יעלה על הלוח:</div>
+      <form class="add" id="aForm" autocomplete="off"><input id="aText" maxlength="120" placeholder="הנושא שלי…" aria-label="נושא משלי"><button class="btn" type="submit">הוספה</button></form>
+    </div>
+    <div class="note" id="cNote">אפשר לשנות בחירה עד שההצבעה נסגרת</div>
+  </section>
+
+  <section class="view" id="vRate" hidden>
+    <div class="rate" id="rate">
+      <button class="opt" data-o="good" type="button"><span class="ic">✓</span>יצא מעולה</button>
+      <button class="opt" data-o="fix" type="button"><span class="ic">✎</span>צריך לדייק</button>
+    </div>
+    <form id="rForm" autocomplete="off" hidden style="margin-top:16px">
+      <textarea id="rText" maxlength="280" placeholder="מה לדייק? למשל: לנסח בשפה פשוטה יותר" aria-label="הערה לדיוק"></textarea>
+      <div class="cnt" id="rCnt">0/280</div>
+      <button class="btn" type="submit">שליחת ההערה</button>
+    </form>
+    <div class="note" id="rNote">קלוד ידייק את הניסוח לפי ההערות שלכן</div>
+    <ul class="mine" id="rMine"></ul>
+  </section>
+
+  <div id="help" hidden>לא מצליח להתחבר? נסי לכבות את ה-Wi-Fi ולגלוש בסלולר, ואז לרענן את הדף.</div>
+
+  <div class="ov on" id="wait"><div class="spin" id="spin"></div><div class="t2" id="waitT">מתחברת…</div><div class="t3" id="waitS"></div></div>
+  <div class="ov" id="lock">
+    <svg class="eye" id="eye" viewBox="0 0 64 64" fill="none" stroke="#efe3c4" stroke-width="3"><path d="M4 32s10-18 28-18 28 18 28 18-10 18-28 18S4 32 4 32z"/><circle cx="32" cy="32" r="8" fill="#ff5b4a" stroke="none"/></svg>
+    <div class="t1" id="lT1"></div>
+    <div class="big" id="lBig" hidden></div>
+    <div class="t2" id="lT2"></div>
+    <div class="t3" id="lT3"></div>
+  </div>
+</main>
+<script src="mqtt.min.js"></script>
+<script>
+(function(){
+var $ = function(s){ return document.querySelector(s); };
+var P = new URLSearchParams(location.search);
+var NS = 'yo-livepoll/v1';
+var BROKERS = (P.get('b') || 'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt').split(',').filter(Boolean);
+var room = String(P.get('r') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16);
+var BANDS = [[2.5,'כמעט לא ישתנה'],[4.5,'ישתנה מעט'],[6.5,'ישתנה במידה ניכרת'],[8.5,'ישתנה מאוד'],[99,'יהפוך מקצה לקצה']];
+var HEB = 'אבגדהוזחטיכלמנסעפצקרשת';
+function band(m){ for (var i=0;i<BANDS.length;i++) if (m < BANDS[i][0]) return BANDS[i][1]; }
+function fmt(x){ return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/, ''); }
+function sget(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function sset(k,v){ try { localStorage.setItem(k, v); } catch(e){} }
+function jget(k){ try { return JSON.parse(sget(k)); } catch(e){ return null; } }
+function norm(s){ return String(s||'').toLowerCase().replace(/[^֐-׿a-z0-9]+/g,' ').trim(); }
+function rid(n){ var a='abcdefghijkmnpqrstuvwxyz23456789', s=''; for (var i=0;i<n;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+var cid = sget('lp-cid');
+if (!cid || !/^[a-z0-9]{6,20}$/.test(cid)) { cid = rid(12); sset('lp-cid', cid); }
+var PRE = NS + '/' + room + '/';
+var C1=[79,195,232], C2=[239,227,196], C3=[255,91,74];
+function mix(a,b,t){ return a.map(function(x,i){ return Math.round(x+(b[i]-x)*t); }); }
+function colAt(v){ var t=(v-1)/9, c=t<.5?mix(C1,C2,t*2):mix(C2,C3,(t-.5)*2); return 'rgb('+c.join(',')+')'; }
+function vib(){ try { navigator.vibrate && navigator.vibrate(8); } catch(e){} }
+
+var st = null, key = '';
+var clients = [];
+function anyConn(){ for (var i=0;i<clients.length;i++) if (clients[i].connected) return true; return false; }
+function pub(topic, msg, qos, cb){
+  var acked = false, any = false;
+  clients.forEach(function(c){
+    if (!c.connected) return; any = true;
+    c.publish(topic, msg, {qos: qos, retain: true}, cb ? function(err){ if (!err && !acked){ acked = true; cb(); } } : undefined);
+  });
+  return any;
+}
+function T(kind){ return PRE + kind + '/' + st.id + '/' + st.round + '/' + cid; }
+function flash(el, text, back){
+  el.textContent = text; el.classList.add('sent');
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('sent'); el.textContent = back; }, 2200);
+}
+
+/* ---------- connection ---------- */
+var t0 = Date.now();
+function updConn(){
+  var ok = anyConn();
+  $('#conn').classList.toggle('ok', ok);
+  $('#connT').textContent = ok ? 'מחוברת' : 'מתחברת…';
+  $('#help').hidden = ok || Date.now() - t0 < 8000;
+  if (!st){
+    $('#waitT').textContent = ok ? 'ממתינות למרצה…' : 'מתחברת…';
+    $('#waitS').textContent = ok ? 'זה יתחיל עוד רגע' : (Date.now() - t0 > 8000 ? 'לא מצליח להתחבר? נסי לכבות את ה-Wi-Fi ולגלוש בסלולר.' : '');
+  }
+}
+
+/* ---------- screen per slide ---------- */
+function setTitle(d){
+  var q = $('#q'); q.textContent = '';
+  if (d.type === 'poll'){
+    q.appendChild(document.createTextNode(String(d.pre || '') + ' '));
+    var k = document.createElement('span'); k.className = 'key'; k.textContent = String(d.key || ''); q.appendChild(k);
+    q.appendChild(document.createTextNode(' ' + String(d.post || '')));
+  } else q.textContent = String(d.title || '');
+  $('#chip').textContent = d.n && d.of ? 'שקף ' + (d.n|0) + ' מתוך ' + (d.of|0) : '';
+}
+function lock(on, t1, big, t2, t3){
+  $('#lock').classList.toggle('on', !!on);
+  if (!on) return;
+  $('#lT1').textContent = t1 || ''; $('#lBig').hidden = !big; $('#lBig').textContent = big || '';
+  $('#lT2').textContent = t2 || ''; $('#lT3').textContent = t3 || '';
+  $('#eye').style.display = big ? 'none' : '';
+}
+function onState(d){
+  if (!d || typeof d !== 'object' || typeof d.id !== 'string' || typeof d.type !== 'string') return;
+  var nk = d.id + '/' + (d.round|0);
+  var changed = nk !== key;
+  st = {id: String(d.id).replace(/[^a-z0-9_]/gi,''), type: d.type, round: d.round|0, status: d.status === 'closed' ? 'closed' : 'open', d: d};
+  key = nk;
+  $('#wait').classList.remove('on');
+  setTitle(d);
+  ['vPoll','vWall','vChoice','vRate'].forEach(function(v){ $('#'+v).hidden = true; });
+  if (changed && document.body.animate) $('main').animate([{opacity:.3},{opacity:1}], {duration:350});
+  if (d.type === 'poll') showPoll(d, changed);
+  else if (d.type === 'wall') showWall(d, changed);
+  else if (d.type === 'choice') showChoice(d, changed);
+  else if (d.type === 'ipro') showRate(d, changed);
+  else lock(true, '', '', 'הסתכלו על המסך', 'קורה שם משהו עכשיו');
+}
+
+/* ---------- poll ---------- */
+var my = null, lastInt = null, dragging = false;
+var sl = $('#sl'), th = $('#th'), fill = $('#fill'), num = $('#num'), lab = $('#lab');
+var tk = ''; for (var i=1;i<=10;i++) tk += '<span style="left:' + ((10-i)/9*100) + '%">' + i + '</span>';
+$('#tk').innerHTML = tk;
+function paint(){
+  var has = my != null, v = has ? my : 5.5, pct = (10 - v) / 9 * 100;
+  th.style.left = pct + '%';
+  th.classList.toggle('idle', !has); num.classList.toggle('idle', !has); lab.classList.toggle('idle', !has);
+  if (has){
+    document.documentElement.style.setProperty('--c', colAt(v));
+    num.textContent = Math.round(v); lab.textContent = band(v);
+    fill.style.width = (100 - pct) + '%';
+    fill.style.setProperty('--bw', (100 / Math.max(.01, (100 - pct)) * 100) + '%');
+    sl.setAttribute('aria-valuenow', Math.round(v));
+  } else { num.textContent = '?'; lab.textContent = 'גררי את העיגול כדי לענות'; fill.style.width = '0'; }
+}
+function showPoll(d, changed){
+  $('#vPoll').hidden = false;
+  if (d.lo) $('#lo').textContent = String(d.lo);
+  if (d.hi) $('#hi').textContent = String(d.hi);
+  if (changed){
+    var saved = sget('lp-my-' + room + '-' + key);
+    my = saved != null && isFinite(+saved) ? Math.min(10, Math.max(1, +saved)) : null;
+    $('#pNote').classList.remove('sent'); $('#pNote').textContent = 'התשובה שלך תופיע על המסך בזמן אמת';
+    if (my != null) sendV(true);
+  }
+  var closed = st.status === 'closed';
+  if (closed && d.result && isFinite(+d.result.mean)) lock(true, 'ההצבעה ננעלה · ממוצע הקהל', fmt(+d.result.mean), band(+d.result.mean), my != null ? 'התשובה שלך: ' + Math.round(my) : 'הפעם לא הספקת לענות');
+  else lock(false);
+  paint();
+}
+var lastSend = 0, pend = null;
+function sendV(final){
+  lastSend = Date.now();
+  if (my == null || !st || st.type !== 'poll') return;
+  var ok = pub(T('v'), JSON.stringify({v: Math.round(my*10)/10, t: Date.now()}), final ? 1 : 0, final ? function(){ flash($('#pNote'), '✓ התשובה שלך מופיעה על המסך', 'אפשר להמשיך להזיז עד שהמרצה עוצרת'); } : null);
+}
+function queue(final){
+  var now = Date.now();
+  if (final){ clearTimeout(pend); pend = null; sendV(true); return; }
+  if (now - lastSend >= 120) sendV(false);
+  else if (!pend) pend = setTimeout(function(){ pend = null; sendV(false); }, 120 - (now - lastSend));
+}
+function setFromX(x){ var r = sl.getBoundingClientRect(); setVal(1 + 9 * Math.min(1, Math.max(0, (r.right - x) / r.width)), false); }
+function setVal(v, final){
+  if (!st || st.type !== 'poll' || st.status !== 'open') return;
+  my = Math.round(Math.min(10, Math.max(1, v)) * 10) / 10;
+  var ri = Math.round(my); if (ri !== lastInt){ lastInt = ri; vib(); }
+  paint(); sset('lp-my-' + room + '-' + key, String(my)); queue(final);
+}
+sl.addEventListener('pointerdown', function(e){
+  if (!st || st.type !== 'poll' || st.status !== 'open') return;
+  dragging = true; th.classList.add('drag');
+  try { sl.setPointerCapture(e.pointerId); } catch(err){}
+  setFromX(e.clientX); e.preventDefault();
+});
+sl.addEventListener('pointermove', function(e){ if (dragging){ setFromX(e.clientX); e.preventDefault(); } });
+function end(){ if (!dragging) return; dragging = false; th.classList.remove('drag'); if (my != null) queue(true); }
+sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end); sl.addEventListener('lostpointercapture', end);
+sl.addEventListener('keydown', function(e){
+  var b = my == null ? 5.5 : my, dd = 0;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') dd = 1; else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') dd = -1; else return;
+  e.preventDefault(); setVal(Math.round(b) + dd, true);
+});
+document.addEventListener('touchmove', function(e){ if (dragging) e.preventDefault(); }, {passive: false});
+
+/* ---------- wall ---------- */
+var wallEnd = 0, wallTotal = 240, mine = [];
+function mineKey(){ return 'lp-mine-' + room + '-' + key; }
+function renderMine(listEl, headEl, saveFn){
+  listEl.innerHTML = '';
+  mine.forEach(function(m){
+    var li = document.createElement('li'), sp = document.createElement('span'), b = document.createElement('button');
+    sp.textContent = m.text; b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'מחיקה');
+    b.onclick = function(){ pub(PRE + 't/' + st.id + '/' + st.round + '/' + cid + '/' + m.eid, '', 1); mine = mine.filter(function(x){ return x.eid !== m.eid; }); (saveFn || function(){ sset(mineKey(), JSON.stringify(mine)); })(); renderMine(listEl, headEl, saveFn); };
+    li.appendChild(sp); if (st.status === 'open') li.appendChild(b); listEl.appendChild(li);
+  });
+  if (headEl) headEl.hidden = !mine.length;
+}
+function showWall(d, changed){
+  $('#vWall').hidden = false;
+  if (changed){
+    mine = jget(mineKey()) || [];
+    wallTotal = (d.total|0) || 240;
+    mine.forEach(function(m){ pub(PRE + 't/' + st.id + '/' + st.round + '/' + cid + '/' + m.eid, JSON.stringify({text: m.text, t: m.t}), 1); });
+  }
+  wallEnd = Date.now() + (d.left|0) * 1000;
+  var closed = st.status === 'closed';
+  $('#wText').disabled = closed; $('#wBtn').disabled = closed || mine.length >= (d.max || 6);
+  renderMine($('#mine'), $('#mineH'));
+  if (closed) lock(true, '', '', 'הזמן נגמר. תודה!', mine.length ? 'הוספת ' + mine.length + (mine.length === 1 ? ' מיומנות' : ' מיומנויות') + '. הסתכלו על המסך: קלוד כותב משוב' : 'הסתכלו על המסך: קלוד כותב משוב');
+  else lock(false);
+  tickWall();
+}
+function tickWall(){
+  if (!st || st.type !== 'wall') return;
+  var left = Math.max(0, Math.round((wallEnd - Date.now()) / 1000));
+  $('#tLeft').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+  $('#tBar').style.width = Math.min(100, left / wallTotal * 100) + '%';
+  $('#tbar').classList.toggle('late', left <= 30);
+}
+setInterval(tickWall, 500);
+$('#wText').addEventListener('input', function(){ $('#wCnt').textContent = this.value.length + '/280'; });
+$('#wForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!st || st.type !== 'wall' || st.status !== 'open') return;
+  var text = $('#wText').value.replace(/\s+/g,' ').trim(); if (!text) return;
+  if (mine.length >= (st.d.max || 6)) { flash($('#wNote'), 'הגעת למקסימום. אפשר למחוק ולהוסיף אחר', 'אפשר להוסיף כמה מיומנויות'); return; }
+  var m = {eid: rid(6), text: text.slice(0,280), t: Date.now()};
+  if (!pub(PRE + 't/' + st.id + '/' + st.round + '/' + cid + '/' + m.eid, JSON.stringify({text: m.text, t: m.t}), 1, function(){ flash($('#wNote'), '✓ עלה ללוח', 'אפשר להוסיף עוד'); })){
+    flash($('#wNote'), 'אין חיבור כרגע. נסי שוב בעוד רגע', 'אפשר להוסיף כמה מיומנויות'); return;
+  }
+  mine.push(m); sset(mineKey(), JSON.stringify(mine));
+  $('#wText').value = ''; $('#wCnt').textContent = '0/280'; vib();
+  $('#wBtn').disabled = mine.length >= (st.d.max || 6);
+  renderMine($('#mine'), $('#mineH'));
+});
+
+/* ---------- choice ---------- */
+var pick = null, myCustom = null;
+function pickKey(){ return 'lp-pick-' + room + '-' + key; }
+function sendPick(){ if (pick) pub(T('c'), JSON.stringify({o: pick, t: Date.now()}), 1, function(){ flash($('#cNote'), '✓ הבחירה שלך על המסך', 'אפשר לשנות בחירה עד שההצבעה נסגרת'); }); }
+function showChoice(d, changed){
+  $('#vChoice').hidden = false;
+  var opts = Array.isArray(d.options) ? d.options : [];
+  if (changed){
+    var sv = jget(pickKey()) || {};
+    pick = sv.pick || null; myCustom = sv.custom || null;
+    if (myCustom) pub(T('u'), JSON.stringify({text: myCustom, t: Date.now()}), 1);
+    if (pick) sendPick();
+  }
+  // my custom option may have been merged into an identical one
+  if (pick && !opts.some(function(o){ return o.id === pick; }) && myCustom){
+    var m = opts.filter(function(o){ return norm(o.label) === norm(myCustom); })[0];
+    if (m){ pick = m.id; save(); sendPick(); }
+  }
+  var box = $('#opts'); box.innerHTML = ''; box.parentNode.classList.toggle('yn', !!d.yn);
+  var fi = 0;
+  opts.forEach(function(o){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (o.id === pick ? ' on' : '');
+    var lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = o.c ? '+' : (d.letters ? HEB[fi] : '•');
+    if (!o.c) fi++;
+    var tx = document.createElement('span'); tx.textContent = String(o.label);
+    if (o.c){ var sm = document.createElement('small'); sm.textContent = o.id === 'u_' + cid ? 'הנושא שלך' : 'נושא מהקהל'; tx.appendChild(sm); }
+    b.appendChild(lt); b.appendChild(tx);
+    b.onclick = function(){ if (st.status !== 'open') return; pick = o.id; save(); sendPick(); vib(); [].forEach.call(box.children, function(x){ x.classList.remove('on'); }); b.classList.add('on'); };
+    box.appendChild(b);
+  });
+  $('#addBox').hidden = !d.custom;
+  if (st.status === 'closed'){
+    var w = d.result && d.result.winner;
+    lock(true, 'ההצבעה נסגרה', '', w ? 'במקום הראשון: ' + String(w) : 'תודה!', 'הסתכלו על המסך');
+  } else lock(false);
+}
+function save(){ sset(pickKey(), JSON.stringify({pick: pick, custom: myCustom})); }
+$('#aForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!st || st.type !== 'choice' || st.status !== 'open') return;
+  var text = $('#aText').value.replace(/\s+/g,' ').trim().slice(0,120); if (!text) return;
+  myCustom = text; pick = 'u_' + cid; save();
+  if (!pub(T('u'), JSON.stringify({text: text, t: Date.now()}), 1)) { flash($('#cNote'), 'אין חיבור כרגע. נסי שוב', 'אפשר לשנות בחירה עד שההצבעה נסגרת'); return; }
+  sendPick(); $('#aText').value = ''; vib();
+  flash($('#cNote'), '✓ הנושא שלך עלה ללוח ונבחר', 'אפשר לשנות בחירה עד שההצבעה נסגרת');
+});
+
+/* ---------- rate ---------- */
+var rpick = null;
+function rKey(){ return 'lp-rate-' + room + '-' + key; }
+function showRate(d, changed){
+  if (changed){ var sv = jget(rKey()) || {}; rpick = sv.pick || null; mine = sv.notes || []; }
+  if (d.phase !== 'rate'){ lock(true, '', '', 'קלוד מנסח עכשיו', 'הסתכלו על המסך. עוד רגע תוכלו לדרג את הניסוח'); return; }
+  lock(false);
+  $('#vRate').hidden = false;
+  if (changed && rpick) pub(T('c'), JSON.stringify({o: rpick, t: Date.now()}), 1);
+  [].forEach.call($('#rate').children, function(b){ b.classList.toggle('on', b.dataset.o === rpick); });
+  $('#rForm').hidden = rpick !== 'fix';
+  renderMine($('#rMine'), null, rsave);
+}
+function rsave(){ sset(rKey(), JSON.stringify({pick: rpick, notes: mine})); }
+$('#rate').addEventListener('click', function(e){
+  var b = e.target.closest('.opt'); if (!b || !st || st.type !== 'ipro') return;
+  rpick = b.dataset.o; rsave(); vib();
+  pub(T('c'), JSON.stringify({o: rpick, t: Date.now()}), 1, function(){ flash($('#rNote'), '✓ הדירוג שלך על המסך', 'קלוד ידייק את הניסוח לפי ההערות שלכן'); });
+  [].forEach.call($('#rate').children, function(x){ x.classList.toggle('on', x === b); });
+  $('#rForm').hidden = rpick !== 'fix';
+  if (rpick === 'fix') setTimeout(function(){ $('#rText').focus(); }, 50);
+});
+$('#rText').addEventListener('input', function(){ $('#rCnt').textContent = this.value.length + '/280'; });
+$('#rForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!st || st.type !== 'ipro') return;
+  var text = $('#rText').value.replace(/\s+/g,' ').trim(); if (!text) return;
+  var m = {eid: rid(6), text: text.slice(0,280), t: Date.now()};
+  if (!pub(PRE + 't/' + st.id + '/' + st.round + '/' + cid + '/' + m.eid, JSON.stringify({text: m.text, t: m.t}), 1, function(){ flash($('#rNote'), '✓ ההערה עלתה למסך', 'אפשר להוסיף עוד הערה'); })) return;
+  mine.push(m); rsave(); $('#rText').value = ''; $('#rCnt').textContent = '0/280'; vib();
+  renderMine($('#rMine'), null, rsave);
+});
+
+/* ---------- connect ---------- */
+function onMsg(topic, buf){
+  if (topic !== PRE + 's') return;
+  var d; try { d = JSON.parse(String(buf)); } catch(e){ return; }
+  onState(d);
+}
+if (!room){
+  $('#waitT').textContent = 'חסר קוד ההרצאה'; $('#waitS').textContent = 'סרקי שוב את הקוד שעל המסך'; $('#spin').style.display = 'none';
+} else if (!window.mqtt){
+  $('#waitT').textContent = 'הדף לא נטען עד הסוף'; $('#waitS').textContent = 'רענני את הדף';
+} else {
+  BROKERS.forEach(function(u){
+    var c = mqtt.connect(u, {clientId: 'yo_' + cid + '_' + Math.random().toString(36).slice(2,6), clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30});
+    c.on('connect', function(){
+      c.subscribe(PRE + 's', {qos: 1});
+      c.publish(PRE + 'j/' + cid, JSON.stringify({t: Date.now()}), {qos: 1, retain: true});
+      updConn();
+    });
+    c.on('close', updConn); c.on('offline', updConn); c.on('error', function(){});
+    c.on('message', onMsg);
+    clients.push(c);
+  });
+}
+setInterval(updConn, 2000); updConn(); paint();
+})();
+</script>
+</body>
+</html>
